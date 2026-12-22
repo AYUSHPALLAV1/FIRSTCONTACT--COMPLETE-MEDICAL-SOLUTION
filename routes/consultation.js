@@ -4,10 +4,14 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 // Initialize Gemini
 // NOTE: This uses the Gemini API Key, NOT the Google Maps API Key.
-const API_KEY = process.env.GEMINI_API_KEY || "AIzaSyBAb5sDdjlX0rapwcM8qmwdQX_-TqgsS0E";
-const genAI = new GoogleGenerativeAI(API_KEY);
+const API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+const genAI = API_KEY ? new GoogleGenerativeAI(API_KEY) : null;
+function requireGemini(req, res, next) {
+    if (!genAI) return res.status(503).json({ success: false, message: 'AI service unavailable' });
+    next();
+}
 
-router.post('/map-diagnosis', async (req, res) => {
+router.post('/map-diagnosis', requireGemini, async (req, res) => {
     try {
         const { diagnosis } = req.body;
 
