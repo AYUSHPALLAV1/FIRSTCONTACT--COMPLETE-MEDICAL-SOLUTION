@@ -13,7 +13,11 @@ const generateToken = (id) => {
 // @access  Public
 exports.register = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, password } = req.body;
+        const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+        if (!email || typeof name !== 'string' || !name.trim() || typeof password !== 'string' || password.length < 6) {
+            return res.status(400).json({success:false, message:'Invalid registration fields', errors:['Check your registration details']});
+        }
         const role = 'Patient';
 
         // Check if user exists
@@ -64,7 +68,7 @@ exports.register = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server Error',
-            errors: [error.message]
+            errors: ['Request could not be completed']
         });
     }
 };
@@ -74,7 +78,8 @@ exports.register = async (req, res) => {
 // @access  Public
 exports.login = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+        const password = typeof req.body.password === 'string' ? req.body.password : '';
 
         // Validate email & password
         if (!email || !password) {
@@ -130,7 +135,7 @@ exports.login = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server Error',
-            errors: [error.message]
+            errors: ['Request could not be completed']
         });
     }
 };
