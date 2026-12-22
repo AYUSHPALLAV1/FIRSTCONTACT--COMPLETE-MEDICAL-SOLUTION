@@ -8,11 +8,15 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const upload = multer({ storage: multer.memoryStorage() });
 
 // Initialize Gemini
-// Use the key provided by the user directly or from env
-const API_KEY = process.env.GEMINI_API_KEY || "AIzaSyBAb5sDdjlX0rapwcM8qmwdQX_-TqgsS0E";
-const genAI = new GoogleGenerativeAI(API_KEY);
 
-router.post('/analyze', upload.single('policyPdf'), async (req, res) => {
+const API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+const genAI = API_KEY ? new GoogleGenerativeAI(API_KEY) : null;
+function requireGemini(req, res, next) {
+    if (!genAI) return res.status(503).json({ success: false, message: 'AI service unavailable' });
+    next();
+}
+
+router.post('/analyze', requireGemini, upload.single('policyPdf'), async (req, res) => {
     try {
         console.log("Analyze request received.");
         if (!req.file) {
@@ -163,6 +167,7 @@ router.post('/available-policies', async (req, res) => {
 
         // 2. Filter by Disease using Gemini if provided
         if (disease && disease.trim() !== '') {
+            if (!genAI) return res.status(503).json({ success: false, message: 'AI service unavailable' });
             console.log(`Verifying coverage for disease: ${disease} using Gemini...`);
             
             // Prepare a simplified list for the AI to process (reduce token usage)
