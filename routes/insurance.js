@@ -5,7 +5,7 @@ const pdf = require('pdf-parse');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 // Configure Multer for memory storage
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
 
 // Initialize Gemini
 
@@ -30,7 +30,7 @@ router.post('/analyze', requireGemini, upload.single('policyPdf'), async (req, r
             return res.status(400).json({ success: false, message: 'Disease name is required' });
         }
 
-        console.log(`Processing file: ${req.file.originalname} (${req.file.size} bytes) for disease: ${diseaseName}`);
+
 
         // 1. Extract text from PDF
         let policyText = "";
@@ -168,7 +168,7 @@ router.post('/available-policies', async (req, res) => {
         // 2. Filter by Disease using Gemini if provided
         if (disease && disease.trim() !== '') {
             if (!genAI) return res.status(503).json({ success: false, message: 'AI service unavailable' });
-            console.log(`Verifying coverage for disease: ${disease} using Gemini...`);
+
             
             // Prepare a simplified list for the AI to process (reduce token usage)
             const policiesForAI = policies.map(p => ({
