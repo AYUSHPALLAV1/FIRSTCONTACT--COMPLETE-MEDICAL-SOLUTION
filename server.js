@@ -18,7 +18,9 @@ const path = require('path');
 dotenv.config();
 
 // Connect to Database
-connectDB();
+if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
+    throw new Error('Set MONGO_URI and JWT_SECRET before startup');
+}
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -27,7 +29,8 @@ const PORT = process.env.PORT || 5000;
 app.use(express.json()); // Body parser for JSON
 
 // Serve static files
-app.use(express.static(path.join(__dirname)));
+app.use(express.static(path.join(__dirname, 'public')));
+app.use('/assets', express.static(path.join(__dirname, 'assets')));
 
 // Sanitize data
 // app.use(mongoSanitize()); // Disabled due to compatibility issue with latest Express/Mongoose versions in this environment
@@ -49,10 +52,16 @@ app.use(limiter);
 app.use(hpp());
 
 // Enable CORS
-app.use(cors());
+app.use(cors({origin: ['http://localhost:5173', 'http://127.0.0.1:5173']}));
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
+
+const { protect } = require('./middleware/auth');
+if (process.env.ENABLE_AI_ROUTES === '1') {
+    app.use('/api/consultation', protect, require('./routes/consultation'));
+    app.use('/api/insurance', protect, require('./routes/insurance'));
+}
 
 // Health Check API
 app.get('/api/health', (req, res) => {
@@ -66,6 +75,6 @@ app.get('/api/health', (req, res) => {
 app.use(errorHandler);
 
 // Start Server
-app.listen(PORT, () => {
+connectDB().then(() => app.listen(PORT, process.env.HOST || '127.0.0.1', () => {
     console.log(`Server running on port ${PORT}`);
-});
+}));

@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:5001/api/auth';
+const API_URL = '/api/auth';
 
 // Basic Tab Switching Logic
 function switchTab(tab) {
@@ -47,17 +47,13 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         const data = await res.json();
 
         if (data.success) {
-            showMessage('loginMessage', 'Login successful! Redirecting...', 'success');
-            // Store token
-            localStorage.setItem('token', data.data.token);
-            localStorage.setItem('user', JSON.stringify(data.data.user));
-            
-            console.log('Token stored:', data.data.token);
-            
-            // Redirect or update UI (For demo, just alert)
-            setTimeout(() => {
-                alert(`Welcome back, ${data.data.user.name}!`);
-            }, 1000);
+            const me = await fetch(API_URL + '/me', {
+                headers: { Authorization: 'Bearer ' + data.data.token }
+            });
+            if (!me.ok) throw new Error('Profile unavailable');
+            const profile = (await me.json()).data.user;
+            document.getElementById('loginForm').reset();
+            showMessage('loginMessage', 'Signed in as ' + profile.name + ' (' + profile.role + ')', 'success');
         } else {
             showMessage('loginMessage', data.message || 'Login failed', 'error');
         }

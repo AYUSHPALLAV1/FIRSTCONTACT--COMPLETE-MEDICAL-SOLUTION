@@ -31,7 +31,7 @@
             <form id="loginForm" class="auth-form active">
                 <div class="form-group">
                     <label for="loginEmail">Email Address</label>
-                    <input type="email" id="loginEmail" placeholder="doctor@hospital.com" required>
+                    <input type="email" id="loginEmail" placeholder="patient@example.com" required>
                 </div>
                 <div class="form-group">
                     <label for="loginPassword">Password</label>
@@ -45,19 +45,15 @@
             <form id="registerForm" class="auth-form">
                 <div class="form-group">
                     <label for="regName">Full Name</label>
-                    <input type="text" id="regName" placeholder="Dr. Jane Doe" required>
+                    <input type="text" id="regName" placeholder="Jane Doe" required>
                 </div>
                 <div class="form-group">
                     <label for="regEmail">Email Address</label>
-                    <input type="email" id="regEmail" placeholder="doctor@hospital.com" required>
+                    <input type="email" id="regEmail" placeholder="patient@example.com" required>
                 </div>
                 <div class="form-group">
                     <label for="regRole">Role</label>
-                    <select id="regRole" required>
-                        <option value="Doctor">Doctor</option>
-                        <option value="Admin">Administrator</option>
-                        <option value="Patient">Patient</option>
-                    </select>
+                    <select id="regRole" disabled><option value="Patient">Patient</option></select>
                 </div>
                 <div class="form-group">
                     <label for="regPassword">Password</label>

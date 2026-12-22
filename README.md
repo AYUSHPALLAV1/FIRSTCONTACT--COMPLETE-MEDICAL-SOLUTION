@@ -15,8 +15,18 @@ Copy-Item .env.example .env
 
 Set MONGO_URI to your development database, set a unique JWT_SECRET and use PORT=5000. Never commit .env. Start MongoDB, then run `node server.js`. Check `Invoke-RestMethod http://127.0.0.1:5000/api/health` from a second terminal.
 
-The health endpoint confirms that Express is responding. It does not validate the database or the model. The current server mounts authentication. The consultation and insurance modules are separate and need route wiring and additional dependencies before use. Their AI handlers require a server-side GEMINI_API_KEY. Do not send private records or insurance documents.
+Open http://127.0.0.1:5000/ to register a synthetic patient, sign in and retrieve the authenticated profile. The static site uses the same server as the API. Only the public and assets folders are served. The development server waits for MongoDB before listening.
 
-## Development boundary
+## Optional AI modules
 
-Run on an isolated development machine. The legacy server serves files from the repository root. Review static file exposure, CORS and authentication before considering deployment. Do not expose this development setup to the internet.
+Use Node 22. From the repository root run
+
+```powershell
+npm install --no-save multer@2 pdf-parse@1.1.1 @google/generative-ai@0.24.1
+$env:ENABLE_AI_ROUTES = "1"
+node server.js
+```
+
+Without a key, the two AI-only endpoints return HTTP 503 after authentication. To run a local check, use a disposable MongoDB database, leave GEMINI_API_KEY unset, then run `node scripts/check-auth.cjs` in a second terminal. The check creates a synthetic account.
+
+Only enable GEMINI_API_KEY for authorized, synthetic demonstrations. Text from submitted documents may be sent to the provider. This is a prototype. Do not use real medical records or expose the development server on the internet.

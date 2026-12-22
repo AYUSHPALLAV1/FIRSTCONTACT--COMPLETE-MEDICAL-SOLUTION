@@ -1,0 +1,31 @@
+name: Local API checks
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --no-save multer@2 pdf-parse@1.1.1 @google/generative-ai@0.24.1
+      - run: |
+          export JWT_SECRET=$(openssl rand -hex 32)
+          export MONGO_URI=mongodb://127.0.0.1:27017/firstcontact_test
+          export ENABLE_AI_ROUTES=1
+          node server.js &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 8 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:5000/api/health
+          node scripts/check-auth.cjs
